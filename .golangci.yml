@@ -1,0 +1,42 @@
+# Pinned linter set. Without this file golangci-lint runs only its default
+# linters (errcheck, govet, ineffassign, staticcheck, unused), which drift
+# with the tool version.
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - bodyclose
+    - copyloopvar
+    - durationcheck
+    - errorlint
+    - exhaustive
+    - gosec
+    - misspell
+    - nakedret
+    - nilerr
+    - prealloc
+    - predeclared
+    - reassign
+    - unconvert
+    - unparam
+    - wastedassign
+    - whitespace
+
+linters.settings:
+  errorlint:
+    errorf: true
+    asserts: true
+    comparison: true
+
+exclusions:
+  rules:
+    - path: _test\.go
+      linters:
+        - gosec
+        - errcheck

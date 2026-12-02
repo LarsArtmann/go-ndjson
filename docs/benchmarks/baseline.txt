@@ -1,0 +1,68 @@
+goos: linux
+goarch: amd64
+pkg: github.com/larsartmann/go-ndjson
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkRead     	     255	   4612204 ns/op	 110.34 MB/s	 1856868 B/op	   10022 allocs/op
+BenchmarkRead     	     256	   4603916 ns/op	 110.53 MB/s	 1856868 B/op	   10022 allocs/op
+BenchmarkRead     	     278	   4397790 ns/op	 115.71 MB/s	 1856868 B/op	   10022 allocs/op
+BenchmarkRead     	     266	   4656608 ns/op	 109.28 MB/s	 1856869 B/op	   10022 allocs/op
+BenchmarkRead     	     266	   5451397 ns/op	  93.35 MB/s	 1856869 B/op	   10022 allocs/op
+BenchmarkRead     	     268	   4754513 ns/op	 107.03 MB/s	 1856869 B/op	   10022 allocs/op
+BenchmarkRead     	     248	   4567399 ns/op	 111.42 MB/s	 1856869 B/op	   10022 allocs/op
+BenchmarkRead     	     240	   4655906 ns/op	 109.30 MB/s	 1856869 B/op	   10022 allocs/op
+BenchmarkRead     	     264	   4730066 ns/op	 107.59 MB/s	 1856868 B/op	   10022 allocs/op
+BenchmarkRead     	     258	   4795843 ns/op	 106.11 MB/s	 1856869 B/op	   10022 allocs/op
+BenchmarkRead-2   	     289	   4052220 ns/op	 125.58 MB/s	 1858235 B/op	   10024 allocs/op
+BenchmarkRead-2   	     288	   4019983 ns/op	 126.59 MB/s	 1858252 B/op	   10024 allocs/op
+BenchmarkRead-2   	     296	   4088655 ns/op	 124.46 MB/s	 1858253 B/op	   10024 allocs/op
+BenchmarkRead-2   	     308	   3979506 ns/op	 127.88 MB/s	 1858032 B/op	   10024 allocs/op
+BenchmarkRead-2   	     300	   3987863 ns/op	 127.61 MB/s	 1858077 B/op	   10024 allocs/op
+BenchmarkRead-2   	     276	   3995457 ns/op	 127.37 MB/s	 1857944 B/op	   10024 allocs/op
+BenchmarkRead-2   	     304	   4075536 ns/op	 124.86 MB/s	 1858082 B/op	   10024 allocs/op
+BenchmarkRead-2   	     312	   3870651 ns/op	 131.47 MB/s	 1857966 B/op	   10024 allocs/op
+BenchmarkRead-2   	     302	   4007405 ns/op	 126.99 MB/s	 1857985 B/op	   10024 allocs/op
+BenchmarkRead-2   	     302	   4032052 ns/op	 126.21 MB/s	 1858159 B/op	   10024 allocs/op
+BenchmarkRead-4   	     297	   3959080 ns/op	 128.54 MB/s	 1859537 B/op	   10026 allocs/op
+BenchmarkRead-4   	     302	   4013700 ns/op	 126.79 MB/s	 1859465 B/op	   10026 allocs/op
+BenchmarkRead-4   	     288	   4179456 ns/op	 121.76 MB/s	 1859558 B/op	   10026 allocs/op
+BenchmarkRead-4   	     282	   4086608 ns/op	 124.53 MB/s	 1859362 B/op	   10026 allocs/op
+BenchmarkRead-4   	     297	   4178976 ns/op	 121.77 MB/s	 1859563 B/op	   10026 allocs/op
+BenchmarkRead-4   	     316	   4080088 ns/op	 124.73 MB/s	 1859614 B/op	   10026 allocs/op
+BenchmarkRead-4   	     308	   3993918 ns/op	 127.42 MB/s	 1859606 B/op	   10026 allocs/op
+BenchmarkRead-4   	     291	   4116296 ns/op	 123.63 MB/s	 1859316 B/op	   10026 allocs/op
+BenchmarkRead-4   	     283	   4118630 ns/op	 123.56 MB/s	 1859511 B/op	   10026 allocs/op
+BenchmarkRead-4   	     292	   4008741 ns/op	 126.95 MB/s	 1859570 B/op	   10026 allocs/op
+goos: linux
+goarch: amd64
+pkg: github.com/larsartmann/go-ndjson/loader
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkDetect     	  185434	      6712 ns/op	7432.58 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  197733	      6786 ns/op	7351.41 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  193724	      6531 ns/op	7639.11 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  197786	      6635 ns/op	7519.17 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  186944	      7128 ns/op	6998.75 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  167742	      6459 ns/op	7723.97 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  186241	      7034 ns/op	7092.31 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  181442	      7030 ns/op	7097.16 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  190975	      6469 ns/op	7711.60 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect     	  160536	      6504 ns/op	7670.24 MB/s	   66059 B/op	      10 allocs/op
+BenchmarkDetect-2   	  171039	      8388 ns/op	5947.66 MB/s	   66091 B/op	      10 allocs/op
+BenchmarkDetect-2   	  161205	      6789 ns/op	7348.22 MB/s	   66091 B/op	      10 allocs/op
+BenchmarkDetect-2   	  201486	      7038 ns/op	7088.72 MB/s	   66092 B/op	      10 allocs/op
+BenchmarkDetect-2   	  154382	      8434 ns/op	5915.32 MB/s	   66093 B/op	      10 allocs/op
+BenchmarkDetect-2   	  151356	      8247 ns/op	6049.12 MB/s	   66092 B/op	      10 allocs/op
+BenchmarkDetect-2   	  136400	      8239 ns/op	6054.99 MB/s	   66093 B/op	      10 allocs/op
+BenchmarkDetect-2   	  150182	      8191 ns/op	6090.94 MB/s	   66094 B/op	      10 allocs/op
+BenchmarkDetect-2   	  185240	      6583 ns/op	7578.10 MB/s	   66096 B/op	      10 allocs/op
+BenchmarkDetect-2   	  169136	      7445 ns/op	6701.03 MB/s	   66093 B/op	      10 allocs/op
+BenchmarkDetect-2   	   95875	     11578 ns/op	4309.14 MB/s	   66092 B/op	      10 allocs/op
+BenchmarkDetect-4   	   77650	     20330 ns/op	2454.00 MB/s	   66151 B/op	      10 allocs/op
+BenchmarkDetect-4   	  170302	      7904 ns/op	6311.80 MB/s	   66154 B/op	      10 allocs/op
+BenchmarkDetect-4   	  191626	      6954 ns/op	7174.07 MB/s	   66150 B/op	      10 allocs/op
+BenchmarkDetect-4   	  183763	      7291 ns/op	6842.58 MB/s	   66156 B/op	      10 allocs/op
+BenchmarkDetect-4   	  156024	      8336 ns/op	5985.10 MB/s	   66152 B/op	      10 allocs/op
+BenchmarkDetect-4   	  169584	      9271 ns/op	5381.15 MB/s	   66150 B/op	      10 allocs/op
+BenchmarkDetect-4   	  137995	      7871 ns/op	6338.85 MB/s	   66157 B/op	      10 allocs/op
+BenchmarkDetect-4   	  170458	      7385 ns/op	6755.29 MB/s	   66154 B/op	      10 allocs/op
+BenchmarkDetect-4   	  146450	      8603 ns/op	5798.97 MB/s	   66153 B/op	      10 allocs/op
+BenchmarkDetect-4   	  148110	      7652 ns/op	6519.82 MB/s	   66154 B/op	      10 allocs/op

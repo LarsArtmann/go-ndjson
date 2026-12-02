@@ -14,7 +14,7 @@ NDJSON (one JSON object per line) is the standard streaming format for logs, eve
 go get github.com/larsartmann/go-ndjson
 ```
 
-Requires Go 1.26+ with `GOEXPERIMENT=jsonv2` (the `encoding/json/v2` package is currently experimental).
+Requires Go 1.27+ with `GOEXPERIMENT=jsonv2` (the `encoding/json/v2` package is currently experimental).
 
 ## Quick start
 
@@ -85,7 +85,9 @@ case loader.FormatNDJSON:
 }
 ```
 
-### Sentinel errors
+### Error handling
+
+Every failure is reported through a sentinel that `errors.Is` recognises, so callers branch on cause rather than on message text. Parse errors and errors returned by your `validate` callback are wrapped with the 1-based line number (`ndjson line 2: ...`) and still match the original error.
 
 ```go
 events, err := ndjson.Read[Event](reader, nil)
@@ -97,6 +99,17 @@ case errors.Is(err, ndjson.ErrNoEvents):
 case errors.Is(err, ndjson.ErrOversizedLine):
 	// a line exceeded 1 MB
 }
+```
+
+**Line size cap.** A single line may be at most 1 MB (`ndjson.MaxLineBytes`). Input that exceeds it fails with `ErrOversizedLine` rather than consuming unbounded memory; nothing is parsed partially. The `loader` package enforces the same cap on the first line and reports it as `loader.ErrOversizedLine`.
+
+## Development
+
+```bash
+nix develop            # devShell with Go and GOEXPERIMENT set
+nix run .#test         # tests (also: test-race, lint, vet, build, coverage, vulncheck)
+nix run .#readme-check # compiles every Go block in this README
+nix run .#bench        # benchmarks; see CONTRIBUTING.md for the baseline workflow
 ```
 
 ## License

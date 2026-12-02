@@ -21,7 +21,7 @@ Raw ideas:
 - Combined Detect+Read convenience entry point for the common
   "classify then parse" flow
 - Configurable `MaxLineBytes` per call (today it is a package-level constant,
-  `reader.go:13`)
+  `reader.go`)
 
 ### 2. Symmetric write API
 
@@ -44,7 +44,8 @@ consumers may want detection rules that fit their own schemas.
 
 Raw ideas:
 
-- Configurable probe keys or pluggable classification predicates
+- Configurable probe keys or pluggable classification predicates (see
+  `docs/DOMAIN_LANGUAGE.md` for the current fixed vocabulary)
 - Richer heuristics (sampling more than the first non-blank line)
 
 The ambiguous-input policy is no longer silent: `Detect` classifies by key
@@ -63,6 +64,10 @@ a real caller reports a hotspot:
 
 - Token-based `jsontext` probe in `Detect` (no map allocation)
 - Pre-sizing the result slice in `Read` heuristically
+
+Done in this theme (v0.1.0): scanner buffers start at 64 KB instead of 1 MB and grow
+on demand; `nix run .#bench` / `nix run .#bench-compare` give a benchstat workflow with a
+recorded baseline in `docs/benchmarks/`.
 
 ## Non-goals
 

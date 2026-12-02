@@ -40,7 +40,10 @@
         }:
         let
           inherit (pkgs) lib;
-          goPkg = pkgs.go_1_26;
+          goPkg = pkgs.go_1_27;
+
+          # Pinned so benchmark comparisons stay stable across machines and time.
+          benchstatVersion = "v0.0.0-20261117185222-4febdb082b2c";
 
           mkApp =
             name: runtimeInputs: text:
@@ -76,6 +79,7 @@
               pkgs.gopls
               pkgs.gotools
               pkgs.govulncheck
+              pkgs.actionlint
               pkgs.trash-cli
             ];
 
@@ -123,6 +127,35 @@
             vulncheck = mkApp "vulncheck" [ goPkg pkgs.govulncheck ] ''
               export GOEXPERIMENT=jsonv2
               govulncheck ./...
+            '';
+
+            readme-check = mkApp "readme-check" [ goPkg ] ''
+              export GOEXPERIMENT=jsonv2
+              scripts/check-readme-examples.sh README.md
+            '';
+
+            bench = mkApp "bench" [ goPkg ] ''
+              export GOEXPERIMENT=jsonv2
+              go test ./... -run '^$' -bench . -benchmem -count 10 -cpu 1,2,4 "$@"
+            '';
+
+            bench-compare = mkApp "bench-compare" [ goPkg ] ''
+              export GOEXPERIMENT=jsonv2
+              export BENCHSTAT_VERSION=${benchstatVersion}
+              baseline=''${1:-docs/benchmarks/baseline.txt}
+              if [ ! -f "$baseline" ]; then
+                echo "bench-compare: baseline file not found: $baseline" >&2
+                echo "Record one with: nix run .#bench | tee $baseline" >&2
+                exit 1
+              fi
+              current=$(mktemp)
+              trap 'rm -f "$current"' EXIT
+              go test ./... -run '^$' -bench . -benchmem -count 10 -cpu 1,2,4 | tee "$current"
+              go run golang.org/x/perf/cmd/benchstat@"$BENCHSTAT_VERSION" "$baseline" "$current"
+            '';
+
+            actionlint = mkApp "actionlint" [ pkgs.actionlint ] ''
+              actionlint
             '';
 
             clean =

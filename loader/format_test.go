@@ -267,3 +267,51 @@ func BenchmarkDetect(b *testing.B) {
 		}
 	}
 }
+
+func TestDetect_OversizedLineWrapsSentinel(t *testing.T) {
+	t.Parallel()
+
+	_, err := loader.Detect([]byte(strings.Repeat("x", 1<<20+1)))
+	if !errors.Is(err, loader.ErrOversizedLine) {
+		t.Errorf("expected loader.ErrOversizedLine, got %v", err)
+	}
+}
+
+func TestDetect_PreviewIsRuneSafe(t *testing.T) {
+	t.Parallel()
+
+	// The 64-byte preview cut falls inside the 19th three-byte rune of the pad.
+	line := `{"pad":"` + strings.Repeat("€", 30) + `"}`
+
+	_, err := loader.Detect([]byte(line))
+	if !errors.Is(err, loader.ErrUnknownFormat) {
+		t.Fatalf("expected ErrUnknownFormat, got %v", err)
+	}
+
+	if !strings.Contains(err.Error(), strings.Repeat("€", 18)) {
+		t.Errorf("expected 21 intact runes in preview, got: %v", err)
+	}
+
+	if strings.Contains(err.Error(), strings.Repeat("€", 19)) {
+		t.Errorf("expected preview to be truncated, got full line: %v", err)
+	}
+
+	if strings.Contains(err.Error(), `\x`) {
+		t.Errorf("expected no escaped partial rune in preview, got: %v", err)
+	}
+}
+
+func TestDetect_LineLargerThanInitialBuffer(t *testing.T) {
+	t.Parallel()
+
+	line := `{"event_type":"start","pad":"` + strings.Repeat("x", 128<<10) + `"}`
+
+	format, err := loader.Detect([]byte(line))
+	if err != nil {
+		t.Fatalf("Detect failed on a 128 KB line: %v", err)
+	}
+
+	if format != loader.FormatNDJSON {
+		t.Errorf("got %s, want ndjson", format)
+	}
+}

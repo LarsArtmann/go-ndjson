@@ -7,10 +7,14 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"unicode/utf8"
 )
 
 // maxScanBytes is the maximum scan buffer for format detection (1 MB).
 const maxScanBytes = 1 << 20
+
+// initialBufferBytes is the scan buffer allocated up front.
+const initialBufferBytes = 64 << 10
 
 // ErrNoContent is returned when no non-blank content is found for detection.
 var ErrNoContent = errors.New("no content found for format detection")
@@ -20,11 +24,17 @@ var ErrNoContent = errors.New("no content found for format detection")
 // carrying neither the "version" nor the "event_type" key.
 var ErrUnknownFormat = errors.New("cannot detect format")
 
+// ErrOversizedLine is returned when the first line exceeds the 1 MB scan cap
+// (MaxLineBytes in the root package). It wraps [bufio.ErrTooLong].
+var ErrOversizedLine = errors.New("first line exceeds maximum size")
+
 // Format identifies the serialization format of an audit log file.
 type Format int
 
 const (
-	// FormatAuto auto-detects JSON vs NDJSON by inspecting the first line.
+	// FormatAuto is the zero Format. Detect never returns it on success: a
+	// FormatAuto result always accompanies an error and must be ignored. Callers
+	// that need "detect, then decide" should call Detect and switch on its error.
 	FormatAuto Format = iota
 	// FormatJSON is a single JSON Report object (contains "version" key).
 	FormatJSON
@@ -61,7 +71,7 @@ func (f Format) String() string {
 // lines are never examined.
 func Detect(data []byte) (Format, error) {
 	scanner := bufio.NewScanner(bytes.NewReader(data))
-	scanner.Buffer(make([]byte, 0, maxScanBytes), maxScanBytes)
+	scanner.Buffer(make([]byte, 0, initialBufferBytes), maxScanBytes)
 
 	for scanner.Scan() {
 		line := bytes.TrimSpace(scanner.Bytes())
@@ -72,6 +82,13 @@ func Detect(data []byte) (Format, error) {
 
 	err := scanner.Err()
 	if err != nil {
+		if errors.Is(err, bufio.ErrTooLong) {
+			return FormatAuto, fmt.Errorf(
+				"scan for format detection: %w (max %d bytes): %w",
+				ErrOversizedLine, maxScanBytes, err,
+			)
+		}
+
 		return FormatAuto, fmt.Errorf("scan for format detection: %w", err)
 	}
 
@@ -85,7 +102,6 @@ func detectLineFormat(line []byte) (Format, error) {
 	err := json.Unmarshal(line, &fields)
 	if err != nil {
 		if bytes.HasPrefix(line, []byte("{")) {
-			// Incomplete first line of a multi-line (pretty-printed) JSON report.
 			return FormatJSON, nil
 		}
 
@@ -119,5 +135,10 @@ func preview(data []byte) string {
 		return string(data)
 	}
 
-	return string(data[:maxPreviewBytes]) + "..."
+	cut := maxPreviewBytes
+	for cut > 0 && !utf8.RuneStart(data[cut]) {
+		cut--
+	}
+
+	return string(data[:cut]) + "..."
 }

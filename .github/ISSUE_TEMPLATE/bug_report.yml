@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in go-ndjson behaves wrongly or crashes.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Tag or commit hash you are using.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: go
+    attributes:
+      label: Go version
+      description: Output of `go version`. Note the library needs GOEXPERIMENT=jsonv2.
+      placeholder: go version go1.27.0 linux/amd64
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Expected and actual behaviour, plus the full error text if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: A Go snippet and the input that triggers the problem. Binary or sensitive input can be trimmed to the first line that still fails.
+      render: go
+    validations:
+      required: true

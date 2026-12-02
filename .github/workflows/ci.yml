@@ -41,3 +41,12 @@ jobs:
 
       - name: Test with race detector
         run: nix run .#test-race
+
+      - name: Vulnerability scan
+        run: nix run .#vulncheck
+
+      - name: README examples compile
+        run: nix run .#readme-check
+
+      - name: Lint workflow files
+        run: nix run .#actionlint

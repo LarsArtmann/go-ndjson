@@ -234,3 +234,161 @@ func BenchmarkRead(b *testing.B) {
 		}
 	}
 }
+
+func TestRead_ValidationErrorCarriesLineNumber(t *testing.T) {
+	t.Parallel()
+
+	sentinel := errors.New("unknown phase")
+
+	input := `{"event_type":"start","phase":"before"}` + "\n" + `{"event_type":"start","phase":"bogus"}`
+
+	_, err := ndjson.Read(strings.NewReader(input), func(_ int, evt testEvent) error {
+		if evt.Phase == "bogus" {
+			return sentinel
+		}
+
+		return nil
+	})
+	if !errors.Is(err, sentinel) {
+		t.Fatalf("expected wrapped sentinel, got %v", err)
+	}
+
+	if !strings.Contains(err.Error(), "line 2") {
+		t.Errorf("expected error to reference line 2, got: %v", err)
+	}
+}
+
+func TestRead_AcceptsAnyJSONValueShape(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		input string
+		want  any
+	}{
+		{"array element", `["a","b"]`, []any{"a", "b"}},
+		{"object element", `{"a":"b"}`, map[string]any{"a": "b"}},
+		{"string scalar", `"hello"`, "hello"},
+		{"number", "42.5", 42.5},
+		{"boolean", "true", true},
+		{"null", "null", nil},
+	}
+
+	for _, tt := range tests {
+		got, err := ndjson.Read[any](strings.NewReader(tt.input), nil)
+		if err != nil {
+			t.Errorf("%s: Read failed: %v", tt.name, err)
+
+			continue
+		}
+
+		if len(got) != 1 || fmt.Sprint(got[0]) != fmt.Sprint(tt.want) {
+			t.Errorf("%s: got %v, want [%v]", tt.name, got, tt.want)
+		}
+	}
+}
+
+func TestRead_RejectsTrailingDataOnLine(t *testing.T) {
+	t.Parallel()
+
+	_, err := ndjson.Read[testEvent](strings.NewReader(`{"event_type":"start"} trailing`), nil)
+	if err == nil {
+		t.Fatal("expected error for trailing data after JSON value, got nil")
+	}
+
+	if !strings.Contains(err.Error(), "line 1") {
+		t.Errorf("expected error to reference line 1, got: %v", err)
+	}
+}
+
+func TestRead_LineEndingMatrix(t *testing.T) {
+	t.Parallel()
+
+	const (
+		eventA = `{"event_type":"start","phase":"before"}`
+		eventB = `{"event_type":"end","phase":"after"}`
+	)
+
+	type ending struct {
+		name      string
+		separator string
+	}
+
+	endings := []ending{
+		{"LF", "\n"},
+		{"CRLF", "\r\n"},
+		{"LF, no trailing newline", "\n"},
+	}
+
+	tests := []struct {
+		name       string
+		input      string
+		wantCount  int
+		wantErr    error
+		lineEnding ending
+	}{
+		{"single line", eventA + "\n", 1, nil, endings[0]},
+		{"single line, no trailing newline", eventA, 1, nil, endings[0]},
+		{"leading blank", "\n" + eventA + "\n", 1, nil, endings[0]},
+		{"trailing blank", eventA + "\n\n", 1, nil, endings[0]},
+		{"blank between", eventA + "\n\n" + eventB + "\n", 2, nil, endings[0]},
+		{"whitespace-only lines", "  \n\t\n" + eventA + "\n  \n", 1, nil, endings[0]},
+		{"blank only", "\n\n\n", 0, ndjson.ErrNoEvents, endings[0]},
+		{"single line", eventA + "\r\n", 1, nil, endings[1]},
+		{"no trailing newline", eventA, 1, nil, endings[1]},
+		{"leading blank", "\r\n" + eventA + "\r\n", 1, nil, endings[1]},
+		{"trailing blank", eventA + "\r\n\r\n", 1, nil, endings[1]},
+		{"blank between", eventA + "\r\n\r\n" + eventB + "\r\n", 2, nil, endings[1]},
+		{"whitespace-only lines", "  \r\n\t\r\n" + eventA + "\r\n  \r\n", 1, nil, endings[1]},
+		{"blank only", "\r\n\r\n\r\n", 0, ndjson.ErrNoEvents, endings[1]},
+		{"leading blank", "\n" + eventA, 1, nil, endings[2]},
+		{"blank between", eventA + "\n\n" + eventB, 2, nil, endings[2]},
+		{"mixed endings", eventA + "\r\n\n" + eventB, 2, nil, endings[2]},
+	}
+
+	for _, tt := range tests {
+		events, err := ndjson.Read(strings.NewReader(tt.input), validateTestEvent)
+		if !errors.Is(err, tt.wantErr) {
+			t.Errorf("%s (%s): got error %v, want %v", tt.name, tt.lineEnding.name, err, tt.wantErr)
+
+			continue
+		}
+
+		if len(events) != tt.wantCount {
+			t.Errorf(
+				"%s (%s): got %d events, want %d",
+				tt.name,
+				tt.lineEnding.name,
+				len(events),
+				tt.wantCount,
+			)
+		}
+	}
+
+	if _, err := ndjson.Read[testEvent](
+		strings.NewReader(""),
+		nil,
+	); !errors.Is(
+		err,
+		ndjson.ErrEmpty,
+	) {
+		t.Errorf("empty input: got %v, want ErrEmpty", err)
+	}
+}
+
+func TestRead_LineLargerThanInitialBuffer(t *testing.T) {
+	t.Parallel()
+
+	padding := strings.Repeat("x", 128<<10)
+	input := `{"event_type":"start","pad":"` + padding + `"}` + "\n" +
+		`{"event_type":"end","phase":"after"}` + "\n"
+
+	events, err := ndjson.Read(strings.NewReader(input), validateTestEvent)
+	if err != nil {
+		t.Fatalf("Read failed on a 128 KB line: %v", err)
+	}
+
+	if len(events) != 2 {
+		t.Fatalf("expected 2 events, got %d", len(events))
+	}
+}

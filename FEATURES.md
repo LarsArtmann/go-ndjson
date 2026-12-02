@@ -19,44 +19,58 @@
 
 ## NDJSON Reader
 
-| Feature                           | Status                | Notes                                                                |
-| --------------------------------- | --------------------- | -------------------------------------------------------------------- |
-| Generic typed parsing (`Read[T]`) | 🟢 `FULLY_FUNCTIONAL` | `reader.go:33`; tested in `reader_test.go`, fuzzed in `fuzz_test.go` |
-| Blank line skipping               | 🟢 `FULLY_FUNCTIONAL` | `reader.go:45`; tested in `TestRead_BlankLinesSkipped`               |
-| Per-line validation callback      | 🟢 `FULLY_FUNCTIONAL` | `reader.go:56-61`; tested in `TestRead_ValidationRejects*`           |
-| Nil validator skip                | 🟢 `FULLY_FUNCTIONAL` | `reader.go:56`; tested in `TestRead_NilValidatorSkipsValidation`     |
-| Carriage return handling          | 🟢 `FULLY_FUNCTIONAL` | `reader.go:43` (bufio.Scanner); tested in `TestRead_CarriageReturns` |
-| No trailing newline handling      | 🟢 `FULLY_FUNCTIONAL` | Tested in `TestRead_NoTrailingNewline`                               |
-| 1 MB line size cap                | 🟢 `FULLY_FUNCTIONAL` | `reader.go:13` (`MaxLineBytes`); tested in `TestRead_OversizedLine`  |
-| `ErrEmpty` sentinel (no data)     | 🟢 `FULLY_FUNCTIONAL` | `reader.go:16`; tested in `TestRead_EmptyInput`                      |
-| `ErrNoEvents` sentinel (blank)    | 🟢 `FULLY_FUNCTIONAL` | `reader.go:19`; tested in `TestRead_OnlyBlankLines`                  |
-| `ErrOversizedLine` sentinel       | 🟢 `FULLY_FUNCTIONAL` | `reader.go:22`; tested in `TestRead_OversizedLine`                   |
-| Line-numbered parse errors        | 🟢 `FULLY_FUNCTIONAL` | `reader.go:53`; tested in `TestRead_MalformedJSON`                   |
+| Feature                                           | Status                | Notes                                                                                             |
+| ------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
+| Generic typed parsing (`Read[T]`)                 | 🟢 `FULLY_FUNCTIONAL` | `reader.go:33`; tested in `reader_test.go`, fuzzed in `fuzz_test.go`                              |
+| Blank line skipping                               | 🟢 `FULLY_FUNCTIONAL` | `reader.go:45`; tested in `TestRead_BlankLinesSkipped`                                            |
+| Per-line validation callback                      | 🟢 `FULLY_FUNCTIONAL` | `reader.go`; tested in `TestRead_ValidationRejects*`, `TestRead_ValidationErrorCarriesLineNumber` |
+| Nil validator skip                                | 🟢 `FULLY_FUNCTIONAL` | `reader.go:56`; tested in `TestRead_NilValidatorSkipsValidation`                                  |
+| Carriage return handling                          | 🟢 `FULLY_FUNCTIONAL` | `reader.go:43` (bufio.Scanner); tested in `TestRead_CarriageReturns`                              |
+| No trailing newline handling                      | 🟢 `FULLY_FUNCTIONAL` | Tested in `TestRead_NoTrailingNewline`                                                            |
+| 1 MB line size cap                                | 🟢 `FULLY_FUNCTIONAL` | `reader.go:13` (`MaxLineBytes`); tested in `TestRead_OversizedLine`                               |
+| `ErrEmpty` sentinel (no data)                     | 🟢 `FULLY_FUNCTIONAL` | `reader.go:16`; tested in `TestRead_EmptyInput`                                                   |
+| `ErrNoEvents` sentinel (blank)                    | 🟢 `FULLY_FUNCTIONAL` | `reader.go:19`; tested in `TestRead_OnlyBlankLines`                                               |
+| `ErrOversizedLine` sentinel                       | 🟢 `FULLY_FUNCTIONAL` | `reader.go:22`; tested in `TestRead_OversizedLine`                                                |
+| Line-numbered parse errors                        | 🟢 `FULLY_FUNCTIONAL` | `reader.go`; tested in `TestRead_MalformedJSON`, `TestRead_RejectsTrailingDataOnLine`             |
+| Any JSON value shape (`T` = slice, map, scalar)   | 🟢 `FULLY_FUNCTIONAL` | `TestRead_AcceptsAnyJSONValueShape`                                                               |
+| Line-ending matrix (LF, CRLF, mixed, blank lines) | 🟢 `FULLY_FUNCTIONAL` | `TestRead_LineEndingMatrix`                                                                       |
+| 64 KB start buffer growing to the cap             | 🟢 `FULLY_FUNCTIONAL` | `reader.go` (`initialBufferBytes`); `TestRead_LineLargerThanInitialBuffer`                        |
+| Godoc examples                                    | 🟢 `FULLY_FUNCTIONAL` | `example_test.go`                                                                                 |
 
 ## Format Detection (loader package)
 
-| Feature                          | Status                | Notes                                                                                                                        |
-| -------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| JSON Report detection            | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:103-105`; key-presence probe (any `"version"` key, incl. empty/null); `TestDetect_KeyPresence`             |
-| NDJSON Event detection           | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:99-101`; key-presence probe; `"event_type"` wins over `"version"` when both present                        |
-| Multi-line JSON fallback         | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:87-90`; unparseable first line is a report guess only when it starts with `{`                              |
-| Ambiguous input rejection        | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:92-96,107-111`; neither key, non-object, or text fails with `ErrUnknownFormat`; `TestDetect_UnknownFormat` |
-| Blank line skipping before probe | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:66-71`; tested in `TestDetect_BlankLinesBeforeContent`                                                     |
-| `ErrNoContent` sentinel          | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:16`; tested in `TestDetect_EmptyInput`                                                                     |
-| `ErrUnknownFormat` sentinel      | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:21`; errors carry a truncated line preview; `TestDetect_UnknownFormatErrorPreviewsLine`                    |
-| Oversized first line error       | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:73-76`; wraps `bufio.ErrTooLong`; tested in `TestDetect_OversizedLine`                                     |
-| `Format.String()` method         | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:36`; tested in `TestFormat_String`                                                                         |
+| Feature                          | Status                | Notes                                                                                                                                            |
+| -------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| JSON Report detection            | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:103-105`; key-presence probe (any `"version"` key, incl. empty/null); `TestDetect_KeyPresence`                                 |
+| NDJSON Event detection           | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:99-101`; key-presence probe; `"event_type"` wins over `"version"` when both present                                            |
+| Multi-line JSON fallback         | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:87-90`; unparseable first line is a report guess only when it starts with `{`                                                  |
+| Ambiguous input rejection        | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:92-96,107-111`; neither key, non-object, or text fails with `ErrUnknownFormat`; `TestDetect_UnknownFormat`                     |
+| Blank line skipping before probe | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:66-71`; tested in `TestDetect_BlankLinesBeforeContent`                                                                         |
+| `ErrNoContent` sentinel          | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:16`; tested in `TestDetect_EmptyInput`                                                                                         |
+| `ErrUnknownFormat` sentinel      | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go`; errors carry a rune-safe truncated line preview; `TestDetect_UnknownFormatErrorPreviewsLine`, `TestDetect_PreviewIsRuneSafe` |
+| `ErrOversizedLine` sentinel      | 🟢 `FULLY_FUNCTIONAL` | wraps `bufio.ErrTooLong`; `TestDetect_OversizedLineWrapsSentinel`                                                                                |
+| Brace fallback (decided policy)  | 🟢 `FULLY_FUNCTIONAL` | `Detect` doc comment; `TestDetect_UnparseableFirstLine`                                                                                          |
+| Godoc examples                   | 🟢 `FULLY_FUNCTIONAL` | `loader/example_test.go`                                                                                                                         |
+| Oversized first line error       | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:73-76`; wraps `bufio.ErrTooLong`; tested in `TestDetect_OversizedLine`                                                         |
+| `Format.String()` method         | 🟢 `FULLY_FUNCTIONAL` | `loader/format.go:36`; tested in `TestFormat_String`                                                                                             |
 
 ## Tests & Benchmarks
 
-| Feature                | Status                | Notes                                                                           |
-| ---------------------- | --------------------- | ------------------------------------------------------------------------------- |
-| Fuzz test (`FuzzRead`) | 🟢 `FULLY_FUNCTIONAL` | `fuzz_test.go`; reader never panics, never returns events alongside error       |
-| Benchmarks             | 🟢 `FULLY_FUNCTIONAL` | `BenchmarkRead` (`reader_test.go`), `BenchmarkDetect` (`loader/format_test.go`) |
+| Feature                                | Status                | Notes                                                                                     |
+| -------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
+| Fuzz test (`FuzzRead`)                 | 🟢 `FULLY_FUNCTIONAL` | `fuzz_test.go`; reader never panics, never returns events alongside error                 |
+| Fuzz test (`FuzzDetect`)               | 🟢 `FULLY_FUNCTIONAL` | `loader/fuzz_test.go`; 21 seeds; every error wraps a sentinel, no `FormatAuto` on success |
+| Benchmarks                             | 🟢 `FULLY_FUNCTIONAL` | `BenchmarkRead` (`reader_test.go`), `BenchmarkDetect` (`loader/format_test.go`)           |
+| Benchmark baseline + benchstat compare | 🟢 `FULLY_FUNCTIONAL` | `docs/benchmarks/baseline.txt`; `nix run .#bench`, `nix run .#bench-compare`              |
 
 ## Project Infrastructure
 
-| Feature             | Status                    | Notes                                                                                                                                                                       |
-| ------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub Actions CI   | 🟡 `PARTIALLY_FUNCTIONAL` | `.github/workflows/ci.yml`; first run 2026-09-07 failed at lint (system Go rejected `GOEXPERIMENT=jsonv2`); root cause fixed in `flake.nix:109-113`, green run pending push |
-| Flake quality gates | 🟢 `FULLY_FUNCTIONAL`     | `flake.nix` apps: test, test-race, build, vet, lint, coverage, vulncheck                                                                                                    |
+| Feature                    | Status                | Notes                                                                                                                                      |
+| -------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| GitHub Actions CI          | 🟢 `FULLY_FUNCTIONAL` | `.github/workflows/ci.yml`; flake check, build, vet, lint, test, race, vulncheck, README examples, actionlint; green since 2026-09-23 push |
+| actionlint gate            | 🟢 `FULLY_FUNCTIONAL` | `nix run .#actionlint` + CI step                                                                                                           |
+| Flake quality gates        | 🟢 `FULLY_FUNCTIONAL` | `flake.nix` apps: test, test-race, build, vet, lint, coverage, vulncheck, readme-check, bench, bench-compare, actionlint, clean            |
+| Pinned linter set          | 🟢 `FULLY_FUNCTIONAL` | `.golangci.yml` (golangci-lint v2 config)                                                                                                  |
+| README example compilation | 🟢 `FULLY_FUNCTIONAL` | `scripts/check-readme-examples.sh`, gated in CI                                                                                            |
+| Issue templates            | 🟢 `FULLY_FUNCTIONAL` | `.github/ISSUE_TEMPLATE/` (bug report, feature request)                                                                                    |
+| Dependabot                 | 🟢 `FULLY_FUNCTIONAL` | `.github/dependabot.yml` (gomod + github-actions, weekly)                                                                                  |
